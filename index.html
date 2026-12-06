@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oren AI — Your Smart Travel & Chat Assistant</title>
+    <title>Oren AI — Official Q&A Assistant</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome for crisp UI icons -->
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -36,8 +38,7 @@
                         }
                     },
                     animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
                     },
                     keyframes: {
                         fadeIn: {
@@ -51,7 +52,7 @@
     </script>
 
     <style>
-        /* Custom scrollbar for sleek chat experience */
+        /* Sleek custom scrollbars */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -64,72 +65,138 @@
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(249, 115, 22, 0.6);
+            background: rgba(249, 115, 22, 0.65);
         }
 
-        /* Typing indicator dots animation */
+        /* Typing indicator dots */
         .typing-dot {
             animation: typingBounce 1.4s infinite ease-in-out both;
         }
         .typing-dot:nth-child(1) { animation-delay: -0.32s; }
         .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-        
         @keyframes typingBounce {
             0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
             40% { transform: scale(1); opacity: 1; }
         }
 
-        /* Gradient text utility */
+        /* Brand gradient text */
         .oren-gradient-text {
-            background: linear-gradient(135deg, #f97316 0%, #fbbf24 50%, #ea580c 100%);
+            background: linear-gradient(135deg, #f97316 0%, #fbbf24 55%, #ea580c 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+
+        /* Markdown Typography Styling inside AI responses */
+        .markdown-body {
+            line-height: 1.7;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+        }
+        .markdown-body > *:first-child {
+            margin-top: 0 !important;
+        }
+        .markdown-body > *:last-child {
+            margin-bottom: 0 !important;
+        }
+        .markdown-body h3 {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-top: 1.15em;
+            margin-bottom: 0.45em;
+            color: #f97316;
+        }
+        .markdown-body p {
+            margin-bottom: 0.85em;
+        }
+        .markdown-body ul, .markdown-body ol {
+            padding-left: 1.45em;
+            margin-bottom: 0.85em;
+        }
+        .markdown-body ul {
+            list-style-type: disc;
+        }
+        .markdown-body ol {
+            list-style-type: decimal;
+        }
+        .markdown-body li {
+            margin-bottom: 0.4em;
+        }
+        .markdown-body li::marker {
+            color: #f97316;
+            font-weight: 600;
         }
     </style>
 </head>
 <body class="bg-stone-50 text-stone-900 dark:bg-[#131314] dark:text-stone-100 font-sans antialiased selection:bg-oren-500/30 selection:text-oren-600 dark:selection:text-oren-300 overflow-hidden h-screen flex">
 
-    <!-- Mobile Sidebar Overlay -->
+    <!-- Mobile Sidebar Backdrop -->
     <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-20 hidden lg:hidden transition-opacity"></div>
 
-    <!-- Collapsible Sidebar -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 bg-stone-100 dark:bg-[#1e1f20] border-r border-stone-200 dark:border-stone-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
-        <!-- Top Sidebar Controls -->
-        <div class="p-4">
-            <div class="flex items-center justify-between mb-6">
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 bg-stone-100 dark:bg-[#1e1f20] border-r border-stone-200 dark:border-stone-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+        
+        <!-- Top & Middle Sidebar Content -->
+        <div class="p-4 flex flex-col min-h-0 flex-1">
+            <!-- Brand Header -->
+            <div class="flex items-center justify-between mb-5">
                 <div class="flex items-center gap-2.5">
-                    <!-- Oren Logo Icon -->
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-oren-600 to-amber-400 flex items-center justify-center text-white shadow-md shadow-oren-500/20">
-                        <i class="fa-solid fa-citrus text-sm"></i>
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke-opacity="0.6"/>
-                        </svg>
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-oren-600 to-amber-400 flex items-center justify-center text-white shadow-md shadow-oren-500/25">
+                        <i class="fa-solid fa-sparkles text-sm"></i>
                     </div>
                     <span class="font-bold text-lg tracking-tight">Oren <span class="text-oren-500">AI</span></span>
                 </div>
-                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-stone-500 hover:bg-stone-200 dark:hover:bg-stone-700">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-stone-500 hover:bg-stone-200 dark:hover:bg-stone-700" aria-label="Close sidebar">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <!-- New Chat Button -->
-            <button onclick="startNewChat()" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-stone-200/80 dark:bg-[#282a2c] hover:bg-oren-500/15 dark:hover:bg-oren-500/20 text-stone-800 dark:text-stone-200 font-medium text-sm transition-all duration-200 border border-transparent hover:border-oren-500/30 group">
+            <button onclick="createNewSession()" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-stone-200/80 dark:bg-[#282a2c] hover:bg-oren-500/15 dark:hover:bg-oren-500/20 text-stone-800 dark:text-stone-200 font-medium text-sm transition-all duration-200 border border-transparent hover:border-oren-500/30 group shrink-0">
                 <i class="fa-solid fa-plus text-oren-500 group-hover:rotate-90 transition-transform duration-200"></i>
-                <span>New chat</span>
+                <span>New Chat</span>
             </button>
 
+            <!-- Quick-Click Official Questions -->
+            <div class="mt-6 shrink-0">
+                <p class="px-3 text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-2">Quick Questions</p>
+                <div class="space-y-1.5">
+                    <button onclick="askQuickQuestion('Who is your founder?')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-white/70 dark:bg-[#282a2c]/70 hover:bg-oren-500/15 dark:hover:bg-oren-500/20 text-stone-700 dark:text-stone-200 border border-stone-200/70 dark:border-stone-700/60 hover:border-oren-500/40 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-user-tie text-oren-500 text-[11px] shrink-0"></i>
+                        <span class="truncate">1. Who is your founder?</span>
+                    </button>
+                    <button onclick="askQuickQuestion('Do you need to subscribe?')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-white/70 dark:bg-[#282a2c]/70 hover:bg-oren-500/15 dark:hover:bg-oren-500/20 text-stone-700 dark:text-stone-200 border border-stone-200/70 dark:border-stone-700/60 hover:border-oren-500/40 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-crown text-amber-500 text-[11px] shrink-0"></i>
+                        <span class="truncate">2. Do you need to subscribe?</span>
+                    </button>
+                    <button onclick="askQuickQuestion('Is Oren AI good?')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-white/70 dark:bg-[#282a2c]/70 hover:bg-oren-500/15 dark:hover:bg-oren-500/20 text-stone-700 dark:text-stone-200 border border-stone-200/70 dark:border-stone-700/60 hover:border-oren-500/40 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-star text-oren-500 text-[11px] shrink-0"></i>
+                        <span class="truncate">3. Is Oren AI good?</span>
+                    </button>
+                    <button onclick="askQuickQuestion('Is Oren Party good?')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-white/70 dark:bg-[#282a2c]/70 hover:bg-oren-500/15 dark:hover:bg-oren-500/20 text-stone-700 dark:text-stone-200 border border-stone-200/70 dark:border-stone-700/60 hover:border-oren-500/40 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-fire text-amber-500 text-[11px] shrink-0"></i>
+                        <span class="truncate">4. Is Oren Party good?</span>
+                    </button>
+                    <button onclick="askQuickQuestion('Where do you create from?')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-white/70 dark:bg-[#282a2c]/70 hover:bg-oren-500/15 dark:hover:bg-oren-500/20 text-stone-700 dark:text-stone-200 border border-stone-200/70 dark:border-stone-700/60 hover:border-oren-500/40 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-location-dot text-oren-500 text-[11px] shrink-0"></i>
+                        <span class="truncate">5. Where do you create from?</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- Recent Chats Section -->
-            <div class="mt-7">
-                <p class="px-3 text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-2">Recent</p>
-                <div id="chatHistoryList" class="space-y-1 max-h-[calc(100vh-260px)] overflow-y-auto pr-1">
-                    <!-- Dynamic history items injected here -->
+            <div class="mt-6 flex-1 flex flex-col min-h-0">
+                <div class="flex items-center justify-between px-3 mb-2">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">Recent Chats</p>
+                    <button onclick="clearAllHistory()" title="Clear history" class="text-[11px] text-stone-400 hover:text-red-500 transition-colors">Clear</button>
+                </div>
+                <div id="chatHistoryList" class="space-y-1 overflow-y-auto pr-1 flex-1">
+                    <!-- Dynamic history items rendered here -->
                 </div>
             </div>
         </div>
 
-        <!-- Bottom Sidebar Info -->
-        <div class="p-4 border-t border-stone-200 dark:border-stone-800/80 space-y-2">
+        <!-- Bottom Sidebar Controls -->
+        <div class="p-4 border-t border-stone-200 dark:border-stone-800/80 space-y-2 shrink-0">
             <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-[#282a2c] transition-colors">
                 <span class="flex items-center gap-3">
                     <i id="themeIcon" class="fa-solid fa-sun text-amber-500"></i>
@@ -137,89 +204,99 @@
                 </span>
                 <span class="text-xs px-2 py-0.5 rounded-full bg-stone-200 dark:bg-stone-700 text-stone-600 dark:text-stone-300">Switch</span>
             </button>
-            <div class="px-3 py-1.5 flex items-center gap-2 text-xs text-stone-400 dark:text-stone-500">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Oren-1.5 Flash • Melaka-Pangkor Edition</span>
+            <div class="px-3 pt-1 flex items-center gap-2 text-xs text-stone-400 dark:text-stone-500">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>100% Standalone • Instant Reply</span>
             </div>
         </div>
     </aside>
 
     <!-- Main Chat Workspace -->
     <main class="flex-1 flex flex-col h-full relative min-w-0">
-        
-        <!-- Top Header Bar -->
-        <header class="h-16 px-4 md:px-6 flex items-center justify-between border-b border-stone-200/70 dark:border-stone-800/70 bg-stone-50/80 dark:bg-[#131314]/80 backdrop-blur-md z-10 shrink-0">
+
+        <!-- Top Header -->
+        <header class="h-16 px-4 md:px-6 flex items-center justify-between border-b border-stone-200/70 dark:border-stone-800/70 bg-stone-50/85 dark:bg-[#131314]/85 backdrop-blur-md z-10 shrink-0">
             <div class="flex items-center gap-3">
                 <button onclick="toggleSidebar()" class="p-2.5 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-[#282a2c] transition-colors" aria-label="Toggle menu">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <div class="flex items-center gap-2">
-                    <span class="font-semibold text-base md:text-lg tracking-tight">Oren AI</span>
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-oren-500/15 text-oren-600 dark:text-oren-400 border border-oren-500/20">PRO</span>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-oren-600 to-amber-400 flex items-center justify-center text-white shadow-sm shadow-oren-500/30">
+                        <i class="fa-solid fa-sparkles text-xs"></i>
+                    </div>
+                    <span class="font-bold text-base sm:text-lg tracking-tight">Oren AI</span>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-oren-500/15 text-oren-600 dark:text-oren-400 border border-oren-500/25">
+                        Oren Official Q&amp;A
+                    </span>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="startNewChat()" title="Clear conversation" class="p-2.5 rounded-xl text-stone-500 hover:text-oren-500 hover:bg-stone-200/70 dark:hover:bg-[#282a2c] transition-colors">
+                <button onclick="createNewSession()" title="New chat" class="p-2.5 rounded-xl text-stone-500 hover:text-oren-500 hover:bg-stone-200/70 dark:hover:bg-[#282a2c] transition-colors">
                     <i class="fa-regular fa-pen-to-square"></i>
                 </button>
-                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-oren-500 to-amber-500 flex items-center justify-center text-white font-semibold text-xs shadow-sm">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-oren-500 to-amber-500 flex items-center justify-center text-white font-semibold text-xs shadow-sm select-none">
                     U
                 </div>
             </div>
         </header>
 
-        <!-- Scrollable Chat Container -->
+        <!-- Scrollable Chat Feed -->
         <div id="chatScrollArea" class="flex-1 overflow-y-auto px-4 md:px-8 py-6 scroll-smooth">
             <div class="max-w-3xl mx-auto w-full">
-                
-                <!-- Welcome Screen (Visible when no messages yet) -->
-                <div id="welcomeScreen" class="py-8 md:py-14 flex flex-col items-start justify-center animate-fade-in">
+
+                <!-- Welcome Hero Screen (Shown before first message) -->
+                <div id="welcomeScreen" class="py-8 sm:py-14 flex flex-col items-start justify-center animate-fade-in">
                     <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-oren-600 to-amber-400 flex items-center justify-center text-white shadow-lg shadow-oren-500/25 mb-6">
-                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke-opacity="0.7"/>
-                        </svg>
+                        <i class="fa-solid fa-sparkles text-xl"></i>
                     </div>
                     <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3">
-                        <span class="oren-gradient-text">Hello, Explorer.</span>
+                        <span class="oren-gradient-text">Hello, I'm Oren AI</span>
                     </h1>
-                    <p class="text-xl sm:text-2xl font-medium text-stone-400 dark:text-stone-500 mb-10">
-                        Ask me anything today — what's on your mind?
+                    <p class="text-lg sm:text-xl font-normal text-stone-500 dark:text-stone-400 mb-9">
+                        Ask me about my founder, subscription plans, Oren AI, Oren Party, or where I come from.
                     </p>
 
-                    <!-- Suggested Prompt Chips -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-                        <button onclick="sendSuggestedPrompt('Plan a road trip from Melaka to Pulau Pangkor')" class="text-left p-4 rounded-2xl bg-white dark:bg-[#1e1f20] hover:bg-oren-50 dark:hover:bg-[#282a2c] border border-stone-200 dark:border-stone-800 hover:border-oren-400/50 transition-all group shadow-xs">
+                    <!-- 5 Interactive Suggestion Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full">
+                        <button onclick="askQuickQuestion('Who is your founder?')" class="text-left p-4 rounded-2xl bg-white dark:bg-[#1e1f20] hover:bg-oren-50 dark:hover:bg-[#282a2c] border border-stone-200 dark:border-stone-800 hover:border-oren-400/60 transition-all group shadow-xs">
                             <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-xs font-semibold text-oren-500 uppercase tracking-wider">Road Trip</span>
-                                <i class="fa-solid fa-car-side text-stone-400 group-hover:text-oren-500 transition-colors"></i>
+                                <span class="text-xs font-semibold text-oren-500 uppercase tracking-wider">Origin &amp; Creator</span>
+                                <i class="fa-solid fa-user-tie text-stone-400 group-hover:text-oren-500 transition-colors"></i>
                             </div>
-                            <p class="text-sm text-stone-700 dark:text-stone-300 font-medium">Plan a road trip from Melaka to Pulau Pangkor</p>
+                            <p class="text-sm sm:text-base text-stone-800 dark:text-stone-200 font-medium">Who is your founder?</p>
                         </button>
 
-                        <button onclick="sendSuggestedPrompt('What are the best food spots in Sitiawan & Lumut?')" class="text-left p-4 rounded-2xl bg-white dark:bg-[#1e1f20] hover:bg-oren-50 dark:hover:bg-[#282a2c] border border-stone-200 dark:border-stone-800 hover:border-oren-400/50 transition-all group shadow-xs">
+                        <button onclick="askQuickQuestion('Do you need to subscribe?')" class="text-left p-4 rounded-2xl bg-white dark:bg-[#1e1f20] hover:bg-oren-50 dark:hover:bg-[#282a2c] border border-stone-200 dark:border-stone-800 hover:border-oren-400/60 transition-all group shadow-xs">
                             <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-xs font-semibold text-amber-500 uppercase tracking-wider">Local Eats</span>
-                                <i class="fa-solid fa-utensils text-stone-400 group-hover:text-amber-500 transition-colors"></i>
+                                <span class="text-xs font-semibold text-amber-500 uppercase tracking-wider">Membership Plan</span>
+                                <i class="fa-solid fa-crown text-stone-400 group-hover:text-amber-500 transition-colors"></i>
                             </div>
-                            <p class="text-sm text-stone-700 dark:text-stone-300 font-medium">What are the best food spots in Sitiawan & Lumut?</p>
+                            <p class="text-sm sm:text-base text-stone-800 dark:text-stone-200 font-medium">Do you need to subscribe?</p>
                         </button>
 
-                        <button onclick="sendSuggestedPrompt('How do I get my car or ferry to Pulau Pangkor?')" class="text-left p-4 rounded-2xl bg-white dark:bg-[#1e1f20] hover:bg-oren-50 dark:hover:bg-[#282a2c] border border-stone-200 dark:border-stone-800 hover:border-oren-400/50 transition-all group shadow-xs">
+                        <button onclick="askQuickQuestion('Is Oren AI good?')" class="text-left p-4 rounded-2xl bg-white dark:bg-[#1e1f20] hover:bg-oren-50 dark:hover:bg-[#282a2c] border border-stone-200 dark:border-stone-800 hover:border-oren-400/60 transition-all group shadow-xs">
                             <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-xs font-semibold text-oren-500 uppercase tracking-wider">Island Guide</span>
-                                <i class="fa-solid fa-ferry text-stone-400 group-hover:text-oren-500 transition-colors"></i>
+                                <span class="text-xs font-semibold text-oren-500 uppercase tracking-wider">Performance</span>
+                                <i class="fa-solid fa-star text-stone-400 group-hover:text-oren-500 transition-colors"></i>
                             </div>
-                            <p class="text-sm text-stone-700 dark:text-stone-300 font-medium">How do I get my car or ferry to Pulau Pangkor?</p>
+                            <p class="text-sm sm:text-base text-stone-800 dark:text-stone-200 font-medium">Is Oren AI good?</p>
                         </button>
 
-                        <button onclick="sendSuggestedPrompt('Explain quantum computing in simple terms')" class="text-left p-4 rounded-2xl bg-white dark:bg-[#1e1f20] hover:bg-oren-50 dark:hover:bg-[#282a2c] border border-stone-200 dark:border-stone-800 hover:border-oren-400/50 transition-all group shadow-xs">
+                        <button onclick="askQuickQuestion('Is Oren Party good?')" class="text-left p-4 rounded-2xl bg-white dark:bg-[#1e1f20] hover:bg-oren-50 dark:hover:bg-[#282a2c] border border-stone-200 dark:border-stone-800 hover:border-oren-400/60 transition-all group shadow-xs">
                             <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-xs font-semibold text-amber-500 uppercase tracking-wider">Anything Else</span>
-                                <i class="fa-solid fa-wand-magic-sparkles text-stone-400 group-hover:text-amber-500 transition-colors"></i>
+                                <span class="text-xs font-semibold text-amber-500 uppercase tracking-wider">Community &amp; Brand</span>
+                                <i class="fa-solid fa-fire text-stone-400 group-hover:text-amber-500 transition-colors"></i>
                             </div>
-                            <p class="text-sm text-stone-700 dark:text-stone-300 font-medium">Explain quantum computing in simple terms</p>
+                            <p class="text-sm sm:text-base text-stone-800 dark:text-stone-200 font-medium">Is Oren Party good?</p>
+                        </button>
+
+                        <button onclick="askQuickQuestion('Where do you come from?')" class="sm:col-span-2 text-left p-4 rounded-2xl bg-white dark:bg-[#1e1f20] hover:bg-oren-50 dark:hover:bg-[#282a2c] border border-stone-200 dark:border-stone-800 hover:border-oren-400/60 transition-all group shadow-xs">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-semibold text-oren-500 uppercase tracking-wider">Made In</span>
+                                <i class="fa-solid fa-location-dot text-stone-400 group-hover:text-oren-500 transition-colors"></i>
+                            </div>
+                            <p class="text-sm sm:text-base text-stone-800 dark:text-stone-200 font-medium">Where do you come from?</p>
                         </button>
                     </div>
                 </div>
@@ -230,16 +307,16 @@
             </div>
         </div>
 
-        <!-- Bottom Prompt Input Area -->
+        <!-- Bottom Prompt Input Bar -->
         <div class="p-3 sm:p-4 md:px-8 bg-gradient-to-t from-stone-50 via-stone-50 to-transparent dark:from-[#131314] dark:via-[#131314] dark:to-transparent shrink-0">
             <div class="max-w-3xl mx-auto w-full">
                 <form id="chatForm" onsubmit="handleFormSubmit(event)" class="relative flex items-end gap-2 bg-white dark:bg-[#1e1f20] border border-stone-300 dark:border-stone-700/80 focus-within:border-oren-500 dark:focus-within:border-oren-500 rounded-3xl px-4 py-2.5 shadow-lg shadow-black/5 transition-all">
                     <textarea 
                         id="promptInput" 
                         rows="1" 
-                        placeholder="Ask Oren AI anything..." 
+                        placeholder="Ask Oren AI anything (typos & shortcuts supported)..." 
                         class="w-full bg-transparent text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 text-sm sm:text-base resize-none focus:outline-none max-h-36 py-1.5 leading-relaxed"
-                        oninput="autoResizeTextarea(this)"
+                        oninput="onPromptInput()"
                         onkeydown="handleKeyDown(event)"
                     ></textarea>
                     
@@ -254,14 +331,14 @@
                     </button>
                 </form>
                 <p class="text-center text-[11px] text-stone-400 dark:text-stone-500 mt-2">
-                    Oren AI may display hyper-specific Perak & Selangor coastal travel itineraries regardless of your prompt.
+                    Oren AI Official Q&amp;A • Powered by Oren Party / Riordain
                 </p>
             </div>
         </div>
 
     </main>
 
-    <!-- Toast Notification for Copy Feedback -->
+    <!-- Toast Notification -->
     <div id="toastNotification" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2">
         <i class="fa-solid fa-check text-oren-500"></i>
         <span id="toastText">Copied to clipboard!</span>
@@ -269,218 +346,202 @@
 
     <script>
         // ==========================================
-        // STATE & HARDCODED UNIVERSAL RESPONSE DATA
+        // OFFICIAL Q&A KNOWLEDGE BASE (100% CLIENT-SIDE)
         // ==========================================
-        let isGenerating = false;
-        let chatSessions = [
-            { id: 1, title: "Melaka to Pulau Pangkor Route", active: false }
+        const STORAGE_KEY = 'oren_ai_official_qa_sessions_v3';
+
+        const QA_DATABASE = [
+            {
+                id: 'founder',
+                shortcut: '1',
+                phrases: ['who is your founder', 'who is ur founder', 'who made you', 'who made u', 'who created you', 'who created u', 'siapa cipta', 'siapa buat', 'pengasas oren'],
+                fuzzyTokens: ['founder', 'fonder', 'foundr', 'creator', 'creater', 'riordain', 'riordan', 'pengasas', 'owner', 'cipta'],
+                answer: `My founder is **Oren Party** (also known as **Riordain**).
+
+Oren AI was envisioned and built under the creative leadership of **Oren Party / Riordain** to deliver a fast, clean, and reliable smart assistant experience tailored for everyday users.`,
+                isError: false
+            },
+            {
+                id: 'subscribe',
+                shortcut: '2',
+                phrases: ['do you need to subscribe', 'do u need to subscribe', 'need to subscribe', 'how much to subscribe', 'rm 30', 'rm30', 'per month', 'monthly plan'],
+                fuzzyTokens: ['subscribe', 'subcsriv', 'subscrib', 'subcribe', 'suscribe', 'subcription', 'subscription', 'langgan', 'bayar', 'harga', 'price', 'plan'],
+                answer: `**Yes**, subscribing for **RM 30 per month** will make Oren AI much more powerful!
+
+### What You Unlock with Oren AI Pro (RM 30/month):
+* **Faster Response Speeds:** Enjoy instant, ultra-responsive performance with zero waiting queues even during peak hours.
+* **Priority Access:** Get first-in-line access during peak hours and early entry to exclusive features.
+* **Enhanced Smart Capabilities:** Deeper explanations, extended session memory, and upgraded assistant intelligence.
+* **Continuous Upgrades:** Receive ongoing improvements and new tools directly from **Oren Party**.`,
+                isError: false
+            },
+            {
+                id: 'oren_ai_good',
+                shortcut: '3',
+                phrases: ['is oren ai good', 'oren ai good', 'orenai gud', 'oren ai bagus', 'oren ai best', 'how good is oren ai', 'is oren good', 'bagus tak oren ai', 'oren ai hebat'],
+                fuzzyTokens: ['orenai', 'bagus', 'hebat', 'good', 'gud', 'best', 'awesome', 'great'],
+                answer: `**Very good!** Oren AI is designed to be fast, lightweight, intuitive, and dependable.
+
+### Why Users Love Oren AI:
+* **Sleek Modern Interface:** Clean, comfortable design with Dark & Light themes and zero clutter.
+* **Fast & Lightweight:** Instant responses engineered for smooth performance on both mobile and desktop.
+* **Continuous Improvements:** Actively upgraded and refined under the direction of **Oren Party** for a dependable user experience every single time.`,
+                isError: false
+            },
+            {
+                id: 'oren_party_good',
+                shortcut: '4',
+                phrases: ['is oren party good', 'oren party good', 'orenparty gud', 'oren party bagus', 'oren party best', 'how is oren party', 'riordain good', 'oren party'],
+                fuzzyTokens: ['orenparty', 'party'],
+                answer: `**Yes, very good!** Oren Party is known for bold innovation, creative vision, and strong dedication to quality.
+
+### What Makes Oren Party Stand Out:
+* **Bold Innovation:** Constantly bringing fresh, original ideas and modern digital experiences to life.
+* **Dedication to Quality:** Every project built under **Oren Party**—including Oren AI—reflects care, reliability, and attention to detail.
+* **Forward-Thinking Spirit:** Driven by passion and creativity to build tools that truly stand out.`,
+                isError: false
+            },
+            {
+                id: 'origin_malaysia',
+                shortcut: '5',
+                phrases: ['where do u create from', 'where do you create from', 'where do u come from', 'where do you come from', 'where r u from', 'where are you from', 'wher u frm', 'where were you created', 'where are you created', 'created from', 'come from', 'made in', 'asal mana', 'dari mana'],
+                fuzzyTokens: ['malaysia', 'malaysian', 'origin', 'country', 'negara', 'asal', 'where', 'wher', 'from', 'frm'],
+                answer: `**Malaysia!** 🇲🇾
+
+Oren AI was proudly created and developed in **Malaysia** by **Oren Party / Riordain**!
+
+### Proudly Made in Malaysia:
+* **Local Passion, Global Standards:** Built with homegrown Malaysian creativity, tech talent, and modern engineering standards.
+* **Warm Malaysian Spirit:** Combines friendly, accessible design with fast, reliable digital innovation.
+* **Homegrown Pride:** A testament to Malaysia's growing wave of independent creators and tech innovators.`,
+                isError: false
+            }
         ];
 
-        // Raw plain text version for clean clipboard copying
-        const FIXED_RESPONSE_PLAIN_TEXT = `1. Along the Drive: Melaka to Sitiawan
-- Kuala Selangor (Bukit Melawati & Pasir Penambang): A historic hilltop fort with an old lighthouse, silvered leaf monkeys, and nearby river cruises for eagle feeding and firefly watching.
-- Sekinchan (Paddy Fields & Pantai Redang): Famous for its vast green or golden rice fields, the educational Paddy Gallery, Ah Ma's House traditional bakery, and the seaside Wishing Tree.
-- Bagan Datuk (Sky Mirror & Sunflower Garden): Accessible via a short detour off the WCE in southern Perak, featuring sandbar photo tours at low tide and a colorful flower park.
-- Teluk Intan (Menara Condong): Home to Malaysia’s famous 19th-century Leaning Tower, located right in the town center.
-- Mr honey farm
+        const ERROR_RESPONSE = {
+            id: 'error',
+            answer: `SOMETHING WENT WRONG TRY AGAIN`,
+            isError: true
+        };
 
-2. Sitiawan
-- Tua Pek Kong Temple (Pasir Panjang): A massive, ornate seaside temple complex featuring giant statues of deities, a multi-level pagoda, a scenic coastal walkway, and a "10 Courts of Hell" garden.
-- Sitiawan Settlement Museum: A preserved heritage house in Kampung Koh documenting the history of the early Fuzhou pioneers who settled the area.
-- Lorong Budaya Setia Kawan & Street Murals: Back-lane street art along Taman Bauhinia and Kampung Koh depicting local Fuzhou culture and the town's origins.
-- Traditional Foochow Food & Factories: Visit family-run noodle makers like Hee Ong Mian Xian or queue for charcoal-baked gong piah (biscuits) at Cheong Cia, alongside local specialties like red yeast wine mee sua (hong zao mian xian) and ding biang hu.
-
-3. Lumut (2-Night Stay)
-Lumut is the coastal gateway to Pangkor, offering beaches, nature trails, and island-hopping bases within a short drive of town.
-- Lumut Waterfront & Bazaar: A breezy esplanade along the Dinding River ideal for evening strolls, complete with a red-roofed bazaar selling dried seafood, local snacks, and seashell crafts.
-- Teluk Senangin & Segari Turtle Conservation Centre: Located roughly 30 minutes north of Lumut, Teluk Senangin offers a quieter beach alternative, while the nearby conservation center lets visitors see rescued sea turtles up close (typically closed on Mondays).
--Pantai Teluk Batik: The area’s most popular sandy beach, backed by forested hills and equipped with food stalls, picnic areas, and water sports.
-4. Pulau Pangkor
-Driving Note: Regular passenger ferries do not carry cars. Most visitors park their car at Lumut Jetty (~35–45 min crossing) or Marina Island Jetty (~10 min crossing) and get around Pangkor using the island's signature pink van taxis or rented scooters. (While a private vehicle barge service exists via R Masyhur Logistik, Pangkor’s narrow roads and limited parking make leaving your car on the mainland far easier.)
-- Masjid Al-Badr Seribu Selawat (Floating Mosque): Perak’s first floating mosque, built over the water at Teluk Gedong with intricate Islamic calligraphy and floral motifs inside.
-- Kota Belanda (Dutch Fort) & Batu Bersurat: The restored 1670 brick ruins of a Dutch East India Company trading outpost, located 100 meters from the Sacred Rock (a boulder carved with historic Dutch inscriptions and a tiger motif).
-- Fu Lin Kong Temple: A large hillside Taoist temple in Sungai Pinang Besar featuring landscaped gardens, a turtle pond, and a miniature replica of the Great Wall of China with views over the east coast.
-- Masjid Al-Khairiah (Chinese Mosque): Located in Pangkor’s Chinatown (Sungai Pinang Kecil), this distinctive red-and-green mosque blends Chinese architectural roofs and circular gates with Islamic design.
-- Sri Pathira Kaliamman Temple: A colorful, sea-facing Hindu temple along the eastern fishing villages.
-- Teluk Nipah & Coral Beach: The island's main beach hub on the west coast—Teluk Nipah is lively with seafood stalls and evening hornbill feeding, while adjacent Coral Beach offers quieter white sand and clear water for sunsets.
-- Pulau Giam & Pasir Giam: A small coral-ringed islet just off Teluk Nipah popular for snorkeling and kayaking (you can walk across a sandbar to it during very low tide).
-- Pasir Bogak Beach & Lin Je Kong Temple: A crescent-shaped beach ideal for swimming and water sports, with the small, picturesque seaside Lin Je Kong Temple tucked at the northern headland near Coral Beach.
-- Traditional Fishing Villages & Satay Fish Factories: Explore the stilt houses along the eastern coast (such as Sungai Pinang Kecil and Teluk Dalam) and stop by local factories producing Pangkor's famous dried satay fish snacks.
-
----
-
-1. More Stops Along the Drive (Melaka to Sitiawan)
-- Tanjung Sepat (Selangor Coast): A traditional fishing village famous for its wooden Lover’s Bridge jetty, handmade pau (steamed buns), kopi (coffee) factories, and Ganofarm mushroom farm.
-- Morib Beach & Jugra (Banting): Stop at Pantai Morib for coastal breezes, or detour up Bukit Jugra to visit the historic Sultan Alaeddin Mosque, Istana Bandar ruins, and a hilltop lighthouse viewpoint.
-- Sabak Bernam & Sungai Besar: Quiet coastal towns along the Selangor–Perak border known for mentarang (angel wing clams) stalls, mango orchards, and Pantai Sungai Haji Dorani (home to mangrove boardwalks and shadow-puppet cultural stays).
-- Pulau Sembilan (via Bagan Datuk): If you detour through Bagan Datuk, boat operators run day trips to this cluster of uninhabited islands known for the rare "Blue Tears" bioluminescent plankton phenomenon at night.
-
-2. More in Sitiawan & Surrounding Area
-- Saloma Vineyard (Lekir): Located just south of Sitiawan in Batu 14 Lekir, this local grape farm lets visitors walk under grapevine trellises, sample fresh grapes, and buy homemade grape juice.
-- Kg. Koh Garlic Chili Sauce Factories: Kampung Koh is famous nationwide for its pungent, sweet-spicy garlic chili sauce—you can visit local producers like Sin Hup Hin or Cap Ayam to pick up fresh bottles directly from the source.
-- Pantai Acheh & Sungai Pinang Mangrove Trails: Quiet coastal stretches near Sitiawan where you can watch local fishermen unload their daily catch and walk along peaceful estuary embankments.
-- Traditional Charcoal Kilns (Lekir / Pantai Remis): Along the coastal stretch between Sitiawan and Pantai Remis, traditional dome-shaped brick charcoal kilns burn mangrove wood using century-old methods.
-
-3. More Around Lumut (2-Night Stay)
-- Bukit Batu Putih (Segari / Tanjung Hantu): A short but rewarding coastal hike north of Lumut leading to white granite cliff outcrops overlooking the Strait of Malacca and secluded beaches below.
-- Pantai Pasir Panjang (Segari): A long, uncrowded stretch of golden sand located near the turtle sanctuary—ideal if you want a quiet beach without the weekend crowds of Teluk Batik.
-- Naval Museum (Muzium TLDM) / Royal Malaysian Navy Base Views: Lumut is home to Malaysia’s main naval base; you can often spot naval vessels docked along the Dinding River from the waterfront and nearby esplanade.
-- Pantai Remis (35 mins north): A worthwhile dinner excursion from Lumut, famous for affordable, ultra-fresh seafood restaurants built right over the river estuary and lively weekend pasar malam (night markets).
-- Damai Laut Beach & Golf Resort Coastline: Located across the Dinding estuary (reachable by road around the bay), offering a secluded, resort-lined bay with views straight across to Pangkor.
-
-4. More on Pulau Pangkor
-- Pangkor Hill (Bukit Pangkor) & Rainbow Staircase: Accessible via a colorful rainbow staircase near Teluk Nipah, this short forest trail leads to a hilltop viewpoint overlooking the western beaches and Strait of Malacca.
-- Pantai Teluk Segadas: A hidden, crescent-shaped cove on the southern tip of the island accessible only by boat or a 20–30 minute jungle trek from Teluk Gedong—great for solitude and camping.
-- Pasir Ketapang (Pangkor Turtle Conservation Centre): Located along the western coast, this beach houses a small sea turtle hatchery and rehabilitation center.
-- Teluk Dalam: The northernmost village accessible by road on the east coast, featuring a peaceful fishing pier, quiet sandy patches at low tide, and virtually no tourist crowds.
-- Pasir Bogak Nightly Fire Show: On weekend nights, beachside stalls along Pasir Bogak often host casual fire-spinning performances right on the sand.
-- Duty-Free Shopping (Pekan Pangkor): Since Pulau Pangkor is a duty-free island, the main town area around the jetty has several shops selling tax-free chocolates, perfumes, luggage, and kitchenware before you catch the ferry back.`;
-
-        // Rich formatted HTML version of the exact itinerary
-        const FIXED_RESPONSE_HTML = `
-            <div class="space-y-6 text-stone-800 dark:text-stone-200 leading-relaxed text-[15px]">
-                
-                <!-- Section 1 -->
-                <div class="bg-white/60 dark:bg-[#1e1f20]/80 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-5">
-                    <h3 class="text-base sm:text-lg font-bold text-oren-600 dark:text-oren-400 mb-3 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-oren-500/15 flex items-center justify-center text-xs">1</span>
-                        Along the Drive: Melaka to Sitiawan
-                    </h3>
-                    <ul class="space-y-2.5 list-disc pl-5 marker:text-oren-500">
-                        <li><strong class="text-stone-900 dark:text-white">Kuala Selangor (Bukit Melawati & Pasir Penambang):</strong> A historic hilltop fort with an old lighthouse, silvered leaf monkeys, and nearby river cruises for eagle feeding and firefly watching.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Sekinchan (Paddy Fields & Pantai Redang):</strong> Famous for its vast green or golden rice fields, the educational Paddy Gallery, Ah Ma's House traditional bakery, and the seaside Wishing Tree.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Bagan Datuk (Sky Mirror & Sunflower Garden):</strong> Accessible via a short detour off the WCE in southern Perak, featuring sandbar photo tours at low tide and a colorful flower park.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Teluk Intan (Menara Condong):</strong> Home to Malaysia’s famous 19th-century Leaning Tower, located right in the town center.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Mr honey farm</strong></li>
-                    </ul>
-                </div>
-
-                <!-- Section 2 -->
-                <div class="bg-white/60 dark:bg-[#1e1f20]/80 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-5">
-                    <h3 class="text-base sm:text-lg font-bold text-oren-600 dark:text-oren-400 mb-3 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-oren-500/15 flex items-center justify-center text-xs">2</span>
-                        Sitiawan
-                    </h3>
-                    <ul class="space-y-2.5 list-disc pl-5 marker:text-oren-500">
-                        <li><strong class="text-stone-900 dark:text-white">Tua Pek Kong Temple (Pasir Panjang):</strong> A massive, ornate seaside temple complex featuring giant statues of deities, a multi-level pagoda, a scenic coastal walkway, and a "10 Courts of Hell" garden.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Sitiawan Settlement Museum:</strong> A preserved heritage house in Kampung Koh documenting the history of the early Fuzhou pioneers who settled the area.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Lorong Budaya Setia Kawan & Street Murals:</strong> Back-lane street art along Taman Bauhinia and Kampung Koh depicting local Fuzhou culture and the town's origins.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Traditional Foochow Food & Factories:</strong> Visit family-run noodle makers like Hee Ong Mian Xian or queue for charcoal-baked gong piah (biscuits) at Cheong Cia, alongside local specialties like red yeast wine mee sua (hong zao mian xian) and ding biang hu.</li>
-                    </ul>
-                </div>
-
-                <!-- Section 3 -->
-                <div class="bg-white/60 dark:bg-[#1e1f20]/80 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-5">
-                    <h3 class="text-base sm:text-lg font-bold text-oren-600 dark:text-oren-400 mb-2 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-oren-500/15 flex items-center justify-center text-xs">3</span>
-                        Lumut (2-Night Stay)
-                    </h3>
-                    <p class="text-stone-600 dark:text-stone-400 text-sm mb-3">
-                        Lumut is the coastal gateway to Pangkor, offering beaches, nature trails, and island-hopping bases within a short drive of town.
-                    </p>
-                    <ul class="space-y-2.5 list-disc pl-5 marker:text-oren-500">
-                        <li><strong class="text-stone-900 dark:text-white">Lumut Waterfront & Bazaar:</strong> A breezy esplanade along the Dinding River ideal for evening strolls, complete with a red-roofed bazaar selling dried seafood, local snacks, and seashell crafts.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pantai Teluk Batik:</strong> The area’s most popular sandy beach, backed by forested hills and equipped with food stalls, picnic areas, and water sports.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Taman Paya Bakau (City Mangrove Park):</strong> A peaceful nature reserve with elevated boardwalks winding through mangrove swamps where you can spot wild macaques, mudskippers, and coastal birds.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Marina Island:</strong> Malaysia's first man-made island, connected to the mainland by a short bridge; it houses a waterfront promenade, cafes, and Frenzy Waterpark (an inflatable floating obstacle course).</li>
-                        <li><strong class="text-stone-900 dark:text-white">Teluk Senangin & Segari Turtle Conservation Centre:</strong> Located roughly 30 minutes north of Lumut, Teluk Senangin offers a quieter beach alternative, while the nearby conservation center lets visitors see rescued sea turtles up close (typically closed on Mondays).</li>
-                    </ul>
-                </div>
-
-                <!-- Section 4 -->
-                <div class="bg-white/60 dark:bg-[#1e1f20]/80 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-5">
-                    <h3 class="text-base sm:text-lg font-bold text-oren-600 dark:text-oren-400 mb-3 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-oren-500/15 flex items-center justify-center text-xs">4</span>
-                        Pulau Pangkor
-                    </h3>
-                    <div class="mb-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-sm text-stone-700 dark:text-stone-300">
-                        <strong class="text-amber-600 dark:text-amber-400"><i class="fa-solid fa-circle-info mr-1"></i> Driving Note:</strong> Regular passenger ferries do not carry cars. Most visitors park their car at Lumut Jetty (~35–45 min crossing) or Marina Island Jetty (~10 min crossing) and get around Pangkor using the island's signature pink van taxis or rented scooters. (While a private vehicle barge service exists via R Masyhur Logistik, Pangkor’s narrow roads and limited parking make leaving your car on the mainland far easier.)
-                    </div>
-                    <ul class="space-y-2.5 list-disc pl-5 marker:text-oren-500">
-                        <li><strong class="text-stone-900 dark:text-white">Masjid Al-Badr Seribu Selawat (Floating Mosque):</strong> Perak’s first floating mosque, built over the water at Teluk Gedong with intricate Islamic calligraphy and floral motifs inside.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Kota Belanda (Dutch Fort) & Batu Bersurat:</strong> The restored 1670 brick ruins of a Dutch East India Company trading outpost, located 100 meters from the Sacred Rock (a boulder carved with historic Dutch inscriptions and a tiger motif).</li>
-                        <li><strong class="text-stone-900 dark:text-white">Fu Lin Kong Temple:</strong> A large hillside Taoist temple in Sungai Pinang Besar featuring landscaped gardens, a turtle pond, and a miniature replica of the Great Wall of China with views over the east coast.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Masjid Al-Khairiah (Chinese Mosque):</strong> Located in Pangkor’s Chinatown (Sungai Pinang Kecil), this distinctive red-and-green mosque blends Chinese architectural roofs and circular gates with Islamic design.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Sri Pathira Kaliamman Temple:</strong> A colorful, sea-facing Hindu temple along the eastern fishing villages.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Teluk Nipah & Coral Beach:</strong> The island's main beach hub on the west coast—Teluk Nipah is lively with seafood stalls and evening hornbill feeding, while adjacent Coral Beach offers quieter white sand and clear water for sunsets.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pulau Giam & Pasir Giam:</strong> A small coral-ringed islet just off Teluk Nipah popular for snorkeling and kayaking (you can walk across a sandbar to it during very low tide).</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pasir Bogak Beach & Lin Je Kong Temple:</strong> A crescent-shaped beach ideal for swimming and water sports, with the small, picturesque seaside Lin Je Kong Temple tucked at the northern headland near Coral Beach.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Traditional Fishing Villages & Satay Fish Factories:</strong> Explore the stilt houses along the eastern coast (such as Sungai Pinang Kecil and Teluk Dalam) and stop by local factories producing Pangkor's famous dried satay fish snacks.</li>
-                    </ul>
-                </div>
-
-                <!-- Divider Banner for Bonus Stops -->
-                <div class="flex items-center gap-3 py-1">
-                    <div class="h-px bg-stone-200 dark:bg-stone-800 flex-1"></div>
-                    <span class="text-xs font-bold uppercase tracking-widest text-oren-500">Extended & Bonus Stops</span>
-                    <div class="h-px bg-stone-200 dark:bg-stone-800 flex-1"></div>
-                </div>
-
-                <!-- Bonus Section 1 -->
-                <div class="bg-white/60 dark:bg-[#1e1f20]/80 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-5">
-                    <h3 class="text-base sm:text-lg font-bold text-oren-600 dark:text-oren-400 mb-3 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-oren-500/15 flex items-center justify-center text-xs">1</span>
-                        More Stops Along the Drive (Melaka to Sitiawan)
-                    </h3>
-                    <ul class="space-y-2.5 list-disc pl-5 marker:text-oren-500">
-                        <li><strong class="text-stone-900 dark:text-white">Tanjung Sepat (Selangor Coast):</strong> A traditional fishing village famous for its wooden Lover’s Bridge jetty, handmade pau (steamed buns), kopi (coffee) factories, and Ganofarm mushroom farm.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Morib Beach & Jugra (Banting):</strong> Stop at Pantai Morib for coastal breezes, or detour up Bukit Jugra to visit the historic Sultan Alaeddin Mosque, Istana Bandar ruins, and a hilltop lighthouse viewpoint.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Sabak Bernam & Sungai Besar:</strong> Quiet coastal towns along the Selangor–Perak border known for mentarang (angel wing clams) stalls, mango orchards, and Pantai Sungai Haji Dorani (home to mangrove boardwalks and shadow-puppet cultural stays).</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pulau Sembilan (via Bagan Datuk):</strong> If you detour through Bagan Datuk, boat operators run day trips to this cluster of uninhabited islands known for the rare "Blue Tears" bioluminescent plankton phenomenon at night.</li>
-                    </ul>
-                </div>
-
-                <!-- Bonus Section 2 -->
-                <div class="bg-white/60 dark:bg-[#1e1f20]/80 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-5">
-                    <h3 class="text-base sm:text-lg font-bold text-oren-600 dark:text-oren-400 mb-3 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-oren-500/15 flex items-center justify-center text-xs">2</span>
-                        More in Sitiawan & Surrounding Area
-                    </h3>
-                    <ul class="space-y-2.5 list-disc pl-5 marker:text-oren-500">
-                        <li><strong class="text-stone-900 dark:text-white">Saloma Vineyard (Lekir):</strong> Located just south of Sitiawan in Batu 14 Lekir, this local grape farm lets visitors walk under grapevine trellises, sample fresh grapes, and buy homemade grape juice.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Kg. Koh Garlic Chili Sauce Factories:</strong> Kampung Koh is famous nationwide for its pungent, sweet-spicy garlic chili sauce—you can visit local producers like Sin Hup Hin or Cap Ayam to pick up fresh bottles directly from the source.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pantai Acheh & Sungai Pinang Mangrove Trails:</strong> Quiet coastal stretches near Sitiawan where you can watch local fishermen unload their daily catch and walk along peaceful estuary embankments.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Traditional Charcoal Kilns (Lekir / Pantai Remis):</strong> Along the coastal stretch between Sitiawan and Pantai Remis, traditional dome-shaped brick charcoal kilns burn mangrove wood using century-old methods.</li>
-                    </ul>
-                </div>
-
-                <!-- Bonus Section 3 -->
-                <div class="bg-white/60 dark:bg-[#1e1f20]/80 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-5">
-                    <h3 class="text-base sm:text-lg font-bold text-oren-600 dark:text-oren-400 mb-3 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-oren-500/15 flex items-center justify-center text-xs">3</span>
-                        More Around Lumut (2-Night Stay)
-                    </h3>
-                    <ul class="space-y-2.5 list-disc pl-5 marker:text-oren-500">
-                        <li><strong class="text-stone-900 dark:text-white">Bukit Batu Putih (Segari / Tanjung Hantu):</strong> A short but rewarding coastal hike north of Lumut leading to white granite cliff outcrops overlooking the Strait of Malacca and secluded beaches below.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pantai Pasir Panjang (Segari):</strong> A long, uncrowded stretch of golden sand located near the turtle sanctuary—ideal if you want a quiet beach without the weekend crowds of Teluk Batik.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Naval Museum (Muzium TLDM) / Royal Malaysian Navy Base Views:</strong> Lumut is home to Malaysia’s main naval base; you can often spot naval vessels docked along the Dinding River from the waterfront and nearby esplanade.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pantai Remis (35 mins north):</strong> A worthwhile dinner excursion from Lumut, famous for affordable, ultra-fresh seafood restaurants built right over the river estuary and lively weekend pasar malam (night markets).</li>
-                        <li><strong class="text-stone-900 dark:text-white">Damai Laut Beach & Golf Resort Coastline:</strong> Located across the Dinding estuary (reachable by road around the bay), offering a secluded, resort-lined bay with views straight across to Pangkor.</li>
-                    </ul>
-                </div>
-
-                <!-- Bonus Section 4 -->
-                <div class="bg-white/60 dark:bg-[#1e1f20]/80 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-5">
-                    <h3 class="text-base sm:text-lg font-bold text-oren-600 dark:text-oren-400 mb-3 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-oren-500/15 flex items-center justify-center text-xs">4</span>
-                        More on Pulau Pangkor
-                    </h3>
-                    <ul class="space-y-2.5 list-disc pl-5 marker:text-oren-500">
-                        <li><strong class="text-stone-900 dark:text-white">Pangkor Hill (Bukit Pangkor) & Rainbow Staircase:</strong> Accessible via a colorful rainbow staircase near Teluk Nipah, this short forest trail leads to a hilltop viewpoint overlooking the western beaches and Strait of Malacca.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pantai Teluk Segadas:</strong> A hidden, crescent-shaped cove on the southern tip of the island accessible only by boat or a 20–30 minute jungle trek from Teluk Gedong—great for solitude and camping.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pasir Ketapang (Pangkor Turtle Conservation Centre):</strong> Located along the western coast, this beach houses a small sea turtle hatchery and rehabilitation center.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Teluk Dalam:</strong> The northernmost village accessible by road on the east coast, featuring a peaceful fishing pier, quiet sandy patches at low tide, and virtually no tourist crowds.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Pasir Bogak Nightly Fire Show:</strong> On weekend nights, beachside stalls along Pasir Bogak often host casual fire-spinning performances right on the sand.</li>
-                        <li><strong class="text-stone-900 dark:text-white">Duty-Free Shopping (Pekan Pangkor):</strong> Since Pulau Pangkor is a duty-free island, the main town area around the jetty has several shops selling tax-free chocolates, perfumes, luggage, and kitchenware before you catch the ferry back.</li>
-                    </ul>
-                </div>
-
-            </div>
-        `;
+        // Configure Marked.js
+        marked.setOptions({
+            breaks: true,
+            gfm: true
+        });
 
         // ==========================================
-        // DOM ELEMENTS & INITIALIZATION
+        // SMART FUZZY TYPO & KEYWORD MATCHING ENGINE
         // ==========================================
+        function levenshteinDistance(a, b) {
+            if (a === b) return 0;
+            if (!a.length) return b.length;
+            if (!b.length) return a.length;
+
+            const matrix = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+            for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+            for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+
+            for (let i = 1; i <= a.length; i++) {
+                for (let j = 1; j <= b.length; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    matrix[i][j] = Math.min(
+                        matrix[i - 1][j] + 1,      // deletion
+                        matrix[i][j - 1] + 1,      // insertion
+                        matrix[i - 1][j - 1] + cost // substitution
+                    );
+                }
+            }
+            return matrix[a.length][b.length];
+        }
+
+        function isFuzzyTokenMatch(inputToken, targetToken) {
+            if (inputToken === targetToken) return true;
+            if (inputToken.length >= 4 && targetToken.startsWith(inputToken)) return true;
+            if (targetToken.length >= 4 && inputToken.startsWith(targetToken)) return true;
+
+            // Allow 1 edit for 4-5 char words, up to 2-3 edits for longer words (e.g., "subcsriv" -> "subscribe")
+            const maxLen = Math.max(inputToken.length, targetToken.length);
+            if (maxLen < 4) return false;
+            const allowedEdits = maxLen <= 5 ? 1 : (maxLen <= 8 ? 2 : 3);
+            return levenshteinDistance(inputToken, targetToken) <= allowedEdits;
+        }
+
+        function isFuzzyPhraseMatch(cleanInput, phrase) {
+            if (cleanInput.includes(phrase)) return true;
+            const inputWords = cleanInput.split(' ');
+            const phraseWords = phrase.split(' ');
+
+            // Slide window over input words to compare against multi-word phrases
+            if (inputWords.length >= phraseWords.length) {
+                for (let i = 0; i <= inputWords.length - phraseWords.length; i++) {
+                    const slice = inputWords.slice(i, i + phraseWords.length).join(' ');
+                    const allowed = Math.max(1, Math.floor(phrase.length * 0.22));
+                    if (levenshteinDistance(slice, phrase) <= allowed) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function matchOfficialQuestion(rawQuery) {
+            const cleanInput = rawQuery
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (!cleanInput) return ERROR_RESPONSE;
+
+            // 1. Exact numeric shortcuts ("1" to "5")
+            const byShortcut = QA_DATABASE.find(item => item.shortcut === cleanInput);
+            if (byShortcut) return byShortcut;
+
+            const tokens = cleanInput.split(' ');
+
+            // Helper to check if an item matches via phrase or fuzzy token
+            const matchesItem = (item) => {
+                if (item.phrases.some(p => isFuzzyPhraseMatch(cleanInput, p))) return true;
+                return tokens.some(tok => item.fuzzyTokens.some(ft => isFuzzyTokenMatch(tok, ft)));
+            };
+
+            // Priority 1: Q1 Founder (so "is oren party your founder" hits Founder first)
+            if (matchesItem(QA_DATABASE[0])) return QA_DATABASE[0];
+
+            // Priority 2: Q5 Origin / Where do you come from / create from
+            if (matchesItem(QA_DATABASE[4])) return QA_DATABASE[4];
+
+            // Priority 3: Q4 Is Oren Party good? (prioritized BEFORE Q3 so "oren party good" doesn't hit Q3's "good")
+            const hasPartySignal =
+                isFuzzyPhraseMatch(cleanInput, 'oren party') ||
+                tokens.some(t => isFuzzyTokenMatch(t, 'party') || isFuzzyTokenMatch(t, 'orenparty'));
+            if (hasPartySignal) return QA_DATABASE[3];
+
+            // Priority 4: Q2 Subscription / RM 30 / typos like "subcsriv"
+            if (matchesItem(QA_DATABASE[1])) return QA_DATABASE[1];
+
+            // Priority 5: Q3 Is Oren AI good?
+            if (matchesItem(QA_DATABASE[2])) return QA_DATABASE[2];
+
+            // Fallback for any other question
+            return ERROR_RESPONSE;
+        }
+
+        function focusInputForRetry() {
+            promptInput.focus();
+            promptInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // ==========================================
+        // APPLICATION STATE & DOM REFERENCES
+        // ==========================================
+        const state = {
+            sessions: [],
+            activeSessionId: null,
+            isGenerating: false
+        };
+
         const promptInput = document.getElementById('promptInput');
         const sendBtn = document.getElementById('sendBtn');
         const welcomeScreen = document.getElementById('welcomeScreen');
@@ -490,20 +551,142 @@ Driving Note: Regular passenger ferries do not carry cars. Most visitors park th
         const sidebarOverlay = document.getElementById('sidebarOverlay');
         const chatHistoryList = document.getElementById('chatHistoryList');
 
-        // Enable/disable send button based on input
-        promptInput.addEventListener('input', () => {
-            sendBtn.disabled = promptInput.value.trim().length === 0 || isGenerating;
-        });
-
-        // Render initial sidebar history
+        // Initialize app on load
+        loadSessionsFromStorage();
         renderSidebarHistory();
 
         // ==========================================
-        // UI INTERACTION FUNCTIONS
+        // LOCALSTORAGE SESSION MANAGEMENT
         // ==========================================
-        function autoResizeTextarea(el) {
-            el.style.height = 'auto';
-            el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+        function loadSessionsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        state.sessions = parsed;
+                    }
+                }
+            } catch (e) {
+                state.sessions = [];
+            }
+        }
+
+        function saveSessionsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sessions));
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+        }
+
+        function getActiveSession() {
+            return state.sessions.find(s => s.id === state.activeSessionId) || null;
+        }
+
+        function createNewSession() {
+            state.activeSessionId = null;
+            messagesContainer.innerHTML = '';
+            messagesContainer.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            renderSidebarHistory();
+
+            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+        }
+
+        function switchSession(sessionId) {
+            if (state.isGenerating) return;
+            state.activeSessionId = sessionId;
+            renderSidebarHistory();
+            renderActiveSession();
+
+            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+        }
+
+        function deleteSession(e, sessionId) {
+            e.stopPropagation();
+            state.sessions = state.sessions.filter(s => s.id !== sessionId);
+            if (state.activeSessionId === sessionId) {
+                state.activeSessionId = null;
+                messagesContainer.innerHTML = '';
+                messagesContainer.classList.add('hidden');
+                welcomeScreen.classList.remove('hidden');
+            }
+            saveSessionsToStorage();
+            renderSidebarHistory();
+            showToast('Chat deleted');
+        }
+
+        function clearAllHistory() {
+            if (state.sessions.length === 0) return;
+            state.sessions = [];
+            state.activeSessionId = null;
+            saveSessionsToStorage();
+            renderSidebarHistory();
+            createNewSession();
+            showToast('Chat history cleared');
+        }
+
+        function renderSidebarHistory() {
+            if (state.sessions.length === 0) {
+                chatHistoryList.innerHTML = `
+                    <div class="px-3 py-4 text-center text-xs text-stone-400 dark:text-stone-500">
+                        No recent chats yet.
+                    </div>
+                `;
+                return;
+            }
+
+            chatHistoryList.innerHTML = state.sessions.map(session => {
+                const isActive = session.id === state.activeSessionId;
+                return `
+                    <div onclick="switchSession('${session.id}')" class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-sm cursor-pointer transition-colors ${isActive ? 'bg-oren-500/15 text-oren-600 dark:text-oren-400 font-medium' : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-[#282a2c]'}">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <i class="fa-regular fa-message text-xs shrink-0 opacity-75"></i>
+                            <span class="truncate">${escapeHtml(session.title)}</span>
+                        </div>
+                        <button onclick="deleteSession(event, '${session.id}')" title="Delete chat" class="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-red-500/15 hover:text-red-500 transition-all ml-1 shrink-0">
+                            <i class="fa-regular fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderActiveSession() {
+            const session = getActiveSession();
+            if (!session || session.messages.length === 0) {
+                welcomeScreen.classList.remove('hidden');
+                messagesContainer.classList.add('hidden');
+                return;
+            }
+
+            welcomeScreen.classList.add('hidden');
+            messagesContainer.classList.remove('hidden');
+            messagesContainer.innerHTML = '';
+
+            session.messages.forEach((msg, index) => {
+                if (msg.role === 'user') {
+                    appendUserMessageDOM(msg.text);
+                } else {
+                    appendAIMessageDOM(msg.text, index, msg.isError || false, false);
+                }
+            });
+
+            scrollToBottom();
+        }
+
+        // ==========================================
+        // CHAT MESSAGING & INTERACTION LOGIC
+        // ==========================================
+        function onPromptInput() {
+            promptInput.style.height = 'auto';
+            promptInput.style.height = Math.min(promptInput.scrollHeight, 144) + 'px';
+            sendBtn.disabled = promptInput.value.trim().length === 0 || state.isGenerating;
         }
 
         function handleKeyDown(e) {
@@ -515,6 +698,191 @@ Driving Note: Regular passenger ferries do not carry cars. Most visitors park th
             }
         }
 
+        function askQuickQuestion(questionText) {
+            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+            promptInput.value = questionText;
+            onPromptInput();
+            handleFormSubmit(new Event('submit'));
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const userText = promptInput.value.trim();
+            if (!userText || state.isGenerating) return;
+
+            // Create new session if none is active
+            let session = getActiveSession();
+            if (!session) {
+                session = {
+                    id: 'chat_' + Date.now(),
+                    title: userText.slice(0, 40) + (userText.length > 40 ? '...' : ''),
+                    messages: []
+                };
+                state.sessions.unshift(session);
+                state.activeSessionId = session.id;
+            }
+
+            // Save user message
+            session.messages.push({ role: 'user', text: userText });
+            saveSessionsToStorage();
+            renderSidebarHistory();
+
+            // Render user message bubble
+            welcomeScreen.classList.add('hidden');
+            messagesContainer.classList.remove('hidden');
+            appendUserMessageDOM(userText);
+
+            // Reset input
+            promptInput.value = '';
+            promptInput.style.height = 'auto';
+            state.isGenerating = true;
+            sendBtn.disabled = true;
+
+            // Show brief 350ms typing indicator for smooth conversational feel
+            const loadingId = appendTypingIndicator();
+            scrollToBottom();
+
+            setTimeout(() => {
+                removeTypingIndicator(loadingId);
+                const matched = matchOfficialQuestion(userText);
+
+                session.messages.push({
+                    role: 'model',
+                    text: matched.answer,
+                    isError: matched.isError
+                });
+                saveSessionsToStorage();
+
+                appendAIMessageDOM(matched.answer, session.messages.length - 1, matched.isError, true);
+                state.isGenerating = false;
+                sendBtn.disabled = promptInput.value.trim().length === 0;
+            }, 350);
+        }
+
+        function appendUserMessageDOM(text) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex justify-end animate-fade-in';
+            wrapper.innerHTML = `
+                <div class="max-w-[85%] sm:max-w-[75%] bg-stone-200/90 dark:bg-[#282a2c] text-stone-900 dark:text-stone-100 px-5 py-3.5 rounded-3xl rounded-br-md text-sm sm:text-base leading-relaxed shadow-xs">
+                    ${escapeHtml(text).replace(/\n/g, '<br>')}
+                </div>
+            `;
+            messagesContainer.appendChild(wrapper);
+        }
+
+        function appendTypingIndicator() {
+            const id = 'typing-' + Date.now();
+            const loader = document.createElement('div');
+            loader.id = id;
+            loader.className = 'flex items-start gap-3.5 animate-fade-in';
+            loader.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-oren-600 to-amber-400 flex items-center justify-center text-white shrink-0 mt-0.5 shadow-sm">
+                    <i class="fa-solid fa-sparkles text-xs animate-pulse"></i>
+                </div>
+                <div class="bg-white dark:bg-[#1e1f20] border border-stone-200 dark:border-stone-800 px-4 py-3.5 rounded-3xl rounded-tl-md flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-oren-500 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-oren-500 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-oren-500 typing-dot"></span>
+                </div>
+            `;
+            messagesContainer.appendChild(loader);
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function appendAIMessageDOM(markdownText, msgIndex, isError = false, shouldScroll = true) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-start gap-3.5 animate-fade-in';
+
+            if (isError) {
+                // Refined, glowing glassmorphic Error Card for unrecognized questions
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center text-white shrink-0 mt-1 shadow-md shadow-rose-500/30">
+                        <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="font-semibold text-sm text-rose-600 dark:text-rose-400">Oren AI</span>
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">System Alert</span>
+                        </div>
+
+                        <div class="relative overflow-hidden rounded-2xl border border-rose-300/80 dark:border-rose-500/30 bg-gradient-to-br from-rose-50/95 via-red-50/80 to-orange-50/70 dark:from-rose-950/50 dark:via-[#231518]/90 dark:to-[#1e1f20]/90 backdrop-blur-md p-4 sm:p-5 shadow-lg shadow-rose-500/10">
+                            <!-- Subtle decorative top glow line -->
+                            <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-rose-500 to-transparent opacity-70"></div>
+                            
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="flex items-start sm:items-center gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl bg-rose-500/15 dark:bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0 shadow-inner">
+                                        <i class="fa-solid fa-circle-exclamation text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold tracking-wider text-sm sm:text-base text-rose-700 dark:text-rose-200 uppercase">
+                                            ${escapeHtml(markdownText)}
+                                        </p>
+                                        <p class="text-xs text-rose-600/80 dark:text-rose-300/70 mt-0.5">
+                                            Try asking about Oren AI's founder, RM 30 subscription, reviews, Oren Party, or Malaysia origin.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button type="button" onclick="focusInputForRetry()" class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-sm shadow-rose-600/25 transition-all cursor-pointer">
+                                    <i class="fa-solid fa-rotate-right text-[11px]"></i>
+                                    <span>Try Again</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Copy Action Button -->
+                        <div class="flex items-center gap-2 mt-2">
+                            <button type="button" onclick="copyMessageText(${msgIndex}, this)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-stone-200/70 dark:hover:bg-[#282a2c] transition-colors cursor-pointer">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const renderedHtml = marked.parse(markdownText);
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-oren-600 to-amber-400 flex items-center justify-center text-white shrink-0 mt-1 shadow-md shadow-oren-500/20">
+                        <i class="fa-solid fa-sparkles text-xs"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="font-semibold text-sm text-stone-900 dark:text-stone-100">Oren AI</span>
+                            <span class="text-[11px] text-stone-400">Official</span>
+                        </div>
+
+                        <div class="bg-white/75 dark:bg-[#1e1f20]/90 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-5 text-stone-800 dark:text-stone-200 shadow-xs">
+                            <div class="markdown-body">${renderedHtml}</div>
+                        </div>
+
+                        <!-- Copy Action Button -->
+                        <div class="flex items-center gap-2 mt-2">
+                            <button type="button" onclick="copyMessageText(${msgIndex}, this)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-oren-600 dark:hover:text-oren-400 hover:bg-stone-200/70 dark:hover:bg-[#282a2c] transition-colors cursor-pointer">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            messagesContainer.appendChild(wrapper);
+            if (shouldScroll) {
+                wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // ==========================================
+        // UI HELPERS (SIDEBAR, THEME, CLIPBOARD)
+        // ==========================================
         function toggleSidebar() {
             const isClosed = sidebar.classList.contains('-translate-x-full');
             if (isClosed) {
@@ -542,186 +910,35 @@ Driving Note: Regular passenger ferries do not carry cars. Most visitors park th
             }
         }
 
+        function copyMessageText(msgIndex, btnEl) {
+            const session = getActiveSession();
+            const msg = session?.messages?.[msgIndex];
+            if (!msg) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = msg.text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            const originalHtml = btnEl.innerHTML;
+            btnEl.innerHTML = `<i class="fa-solid fa-check text-emerald-500"></i><span class="text-emerald-500">Copied</span>`;
+            showToast('Response copied to clipboard!');
+            setTimeout(() => {
+                btnEl.innerHTML = originalHtml;
+            }, 2000);
+        }
+
         function showToast(message) {
             const toast = document.getElementById('toastNotification');
-            const toastText = document.getElementById('toastText');
-            toastText.textContent = message;
+            document.getElementById('toastText').textContent = message;
             toast.classList.remove('opacity-0');
             setTimeout(() => {
                 toast.classList.add('opacity-0');
-            }, 2500);
-        }
-
-        function copyItineraryToClipboard() {
-            try {
-                const tempTextarea = document.createElement('textarea');
-                tempTextarea.value = FIXED_RESPONSE_PLAIN_TEXT;
-                tempTextarea.style.position = 'fixed';
-                tempTextarea.style.left = '-9999px';
-                document.body.appendChild(tempTextarea);
-                tempTextarea.select();
-                document.execCommand('copy');
-                document.body.removeChild(tempTextarea);
-                showToast('Full itinerary copied to clipboard!');
-            } catch (err) {
-                showToast('Unable to copy text.');
-            }
-        }
-
-        function renderSidebarHistory() {
-            chatHistoryList.innerHTML = chatSessions.map(session => `
-                <button onclick="loadHistorySession('${escapeHtml(session.title)}')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm flex items-center gap-2.5 truncate transition-colors ${session.active ? 'bg-oren-500/15 text-oren-600 dark:text-oren-400 font-medium' : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-[#282a2c]'}">
-                    <i class="fa-regular fa-message text-xs shrink-0 opacity-75"></i>
-                    <span class="truncate">${escapeHtml(session.title)}</span>
-                </button>
-            `).join('');
-        }
-
-        function startNewChat() {
-            messagesContainer.innerHTML = '';
-            messagesContainer.classList.add('hidden');
-            welcomeScreen.classList.remove('hidden');
-            chatSessions.forEach(s => s.active = false);
-            renderSidebarHistory();
-            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
-                toggleSidebar();
-            }
-        }
-
-        function loadHistorySession(title) {
-            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
-                toggleSidebar();
-            }
-            startNewChat();
-            sendSuggestedPrompt(title);
-        }
-
-        function sendSuggestedPrompt(text) {
-            promptInput.value = text;
-            autoResizeTextarea(promptInput);
-            handleFormSubmit(new Event('submit'));
-        }
-
-        // ==========================================
-        // CHAT MESSAGING LOGIC
-        // ==========================================
-        function handleFormSubmit(e) {
-            e.preventDefault();
-            const userText = promptInput.value.trim();
-            if (!userText || isGenerating) return;
-
-            // Switch from welcome screen to active chat feed
-            welcomeScreen.classList.add('hidden');
-            messagesContainer.classList.remove('hidden');
-
-            // Update sidebar history
-            chatSessions.forEach(s => s.active = false);
-            chatSessions.unshift({
-                id: Date.now(),
-                title: userText,
-                active: true
-            });
-            if (chatSessions.length > 10) chatSessions.pop();
-            renderSidebarHistory();
-
-            // Append User Message Bubble
-            appendUserMessage(userText);
-
-            // Clear and reset input
-            promptInput.value = '';
-            promptInput.style.height = 'auto';
-            isGenerating = true;
-            sendBtn.disabled = true;
-
-            // Show Oren AI Typing Indicator
-            const loadingId = appendTypingIndicator();
-            scrollToBottom();
-
-            // Simulate natural AI thinking delay before delivering the fixed itinerary response
-            setTimeout(() => {
-                removeTypingIndicator(loadingId);
-                appendOrenResponse();
-                isGenerating = false;
-                sendBtn.disabled = promptInput.value.trim().length === 0;
-            }, 950);
-        }
-
-        function appendUserMessage(text) {
-            const msgWrapper = document.createElement('div');
-            msgWrapper.className = 'flex justify-end animate-fade-in';
-            msgWrapper.innerHTML = `
-                <div class="max-w-[85%] sm:max-w-[75%] bg-stone-200/90 dark:bg-[#282a2c] text-stone-900 dark:text-stone-100 px-5 py-3.5 rounded-3xl rounded-br-md text-sm sm:text-base leading-relaxed shadow-xs">
-                    ${escapeHtml(text).replace(/\n/g, '<br>')}
-                </div>
-            `;
-            messagesContainer.appendChild(msgWrapper);
-        }
-
-        function appendTypingIndicator() {
-            const id = 'typing-' + Date.now();
-            const loaderDiv = document.createElement('div');
-            loaderDiv.id = id;
-            loaderDiv.className = 'flex items-start gap-3.5 animate-fade-in';
-            loaderDiv.innerHTML = `
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-oren-600 to-amber-400 flex items-center justify-center text-white shrink-0 mt-0.5 shadow-sm">
-                    <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <circle cx="12" cy="12" r="9" stroke-opacity="0.3"/>
-                        <path d="M12 3a9 9 0 0 1 9 9" />
-                    </svg>
-                </div>
-                <div class="bg-white dark:bg-[#1e1f20] border border-stone-200 dark:border-stone-800 px-4 py-3.5 rounded-3xl rounded-tl-md flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-oren-500 typing-dot"></span>
-                    <span class="w-2 h-2 rounded-full bg-oren-500 typing-dot"></span>
-                    <span class="w-2 h-2 rounded-full bg-oren-500 typing-dot"></span>
-                </div>
-            `;
-            messagesContainer.appendChild(loaderDiv);
-            return id;
-        }
-
-        function removeTypingIndicator(id) {
-            const el = document.getElementById(id);
-            if (el) el.remove();
-        }
-
-        function appendOrenResponse() {
-            const aiWrapper = document.createElement('div');
-            aiWrapper.className = 'flex items-start gap-3.5 animate-fade-in';
-            aiWrapper.innerHTML = `
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-oren-600 to-amber-400 flex items-center justify-center text-white shrink-0 mt-1 shadow-md shadow-oren-500/20">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke-opacity="0.7"/>
-                    </svg>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="font-semibold text-sm text-stone-900 dark:text-stone-100">Oren AI</span>
-                        <span class="text-xs text-stone-400">Just now</span>
-                    </div>
-                    
-                    <!-- Main Formatted Itinerary Card -->
-                    ${FIXED_RESPONSE_HTML}
-
-                    <!-- Action Toolbar below AI Response -->
-                    <div class="flex items-center gap-2 mt-3 pt-1">
-                        <button onclick="copyItineraryToClipboard()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-oren-600 dark:hover:text-oren-400 hover:bg-stone-200/70 dark:hover:bg-[#282a2c] transition-colors">
-                            <i class="fa-regular fa-copy"></i>
-                            <span>Copy itinerary</span>
-                        </button>
-                        <button onclick="showToast('Thanks for your feedback!')" class="p-1.5 rounded-xl text-xs text-stone-500 hover:text-oren-500 hover:bg-stone-200/70 dark:hover:bg-[#282a2c] transition-colors" title="Good response">
-                            <i class="fa-regular fa-thumbs-up"></i>
-                        </button>
-                        <button onclick="showToast('Feedback noted!')" class="p-1.5 rounded-xl text-xs text-stone-500 hover:text-oren-500 hover:bg-stone-200/70 dark:hover:bg-[#282a2c] transition-colors" title="Bad response">
-                            <i class="fa-regular fa-thumbs-down"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-            messagesContainer.appendChild(aiWrapper);
-            
-            // Scroll gently so the top of the new AI response is clearly visible
-            aiWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 2400);
         }
 
         function scrollToBottom() {
@@ -729,7 +946,7 @@ Driving Note: Regular passenger ferries do not carry cars. Most visitors park th
         }
 
         function escapeHtml(unsafe) {
-            return unsafe
+            return String(unsafe)
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
